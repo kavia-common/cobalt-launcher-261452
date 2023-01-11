@@ -89,7 +89,7 @@ int init_ws_rpc(int argc, char** argv) {
   }
 
   std::vector<const char*> args;
-  args.push_back("cobalt-wsrpc");
+  args.push_back("cobalt-launcher");
 #ifdef ENABLE_EVERGREEN_LITE
   args.push_back("--evergreen_lite");
 #endif
