@@ -1,0 +1,127 @@
+/*
+ * If not stated otherwise in this file or this component's LICENSE file the
+ * following copyright and licenses apply:
+ *
+ * Copyright 2022 Liberty Global Service B.V.
+ *
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ * http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+
+#include <chrono>
+#include <condition_variable>
+#include <map>
+#include <memory>
+#include <mutex>
+#include <set>
+#include <string>
+#include "jansson.h"
+#include "logging.h"
+#include "asconnector/asconnector.h"
+
+typedef enum {
+  kAsDataTypeSetting,
+  kAsDataTypeConfiguration
+} AsDataType;
+
+static std::map<std::string, std::string> asConfig;
+static std::set<std::string> asPending;
+static std::mutex asConnMtx;
+static std::condition_variable asConnCv;
+
+class ASConnectorWrapper: private ASConnector::events {
+public:
+  static std::unique_ptr<ASConnector>& GetConnector() {
+    static ASConnectorWrapper instance;
+    return instance.asConnector;
+  }
+
+  void OnWatchData(ASConnector::DataSource src, const std::string& alias, json_t* object) {
+    {
+      (void)src;
+      std::unique_lock<std::mutex> lk(asConnMtx);
+
+      if (0u == asConfig.count(alias)) {
+        DBGW("Unexpected alias: " << alias.c_str());
+      } else {
+
+        asPending.erase(alias);
+
+        if (json_is_string(object)) {
+          const char* value = NULL;
+          if (!(value = json_string_value(object))) {
+            DBGE("json_string_value failed: " << alias.c_str());
+          } else {
+            DBG(alias.c_str() << "->" << value);
+            asConfig[alias] = value;
+          }
+        } else if (json_is_integer(object)) {
+          const auto value = json_integer_value(object);
+          asConfig[alias] = std::to_string(value);
+        } else if (json_is_boolean(object)) {
+          const auto value = json_boolean_value(object);
+          asConfig[alias] = value ? "true" : "false";
+          DBG(alias.c_str() << "->" << value);
+        } else {
+        DBGE("JSON object type not supported: " << alias);
+        }
+    }
+  }
+    asConnCv.notify_all();
+  }
+
+private:
+  ASConnectorWrapper(): asConnector(new ASConnector("ws://127.0.0.1:10415", *this)) { asConnector->Connect(); }
+  ~ASConnectorWrapper() = default;
+  ASConnectorWrapper(const ASConnectorWrapper&) = delete;
+  ASConnectorWrapper& operator=(const ASConnectorWrapper&) = delete;
+  std::unique_ptr<ASConnector> asConnector;
+};
+
+static const char* GetAsData(const std::string& key, const AsDataType type) {
+  const std::string uninitialized = "UNINITIALIZED_DATA";
+  std::map<std::string, std::string>::iterator config_iter;
+  std::unique_lock<std::mutex> lk(asConnMtx);
+
+  if (((config_iter = asConfig.find(key)) == asConfig.end()) || (config_iter->second == uninitialized)) {
+    // Data has not been received from AS
+    std::set<std::string>::iterator pending_iter;
+    if ((pending_iter = asPending.find(key)) == asPending.end()) {
+      // Data has not been requested from AS
+      asPending.insert(key);
+      asConfig[key] = uninitialized;
+      if (type == kAsDataTypeSetting) {
+          ASConnectorWrapper::GetConnector()->WatchAPISettings(key, key, key);
+      } else if (type == kAsDataTypeConfiguration) {
+        // NOTE: empty string is passed as "evtKey" because ASConector don't support "substructure" watching.
+        // At the moment Cobalt don't need to watch API Config changes.
+        ASConnectorWrapper::GetConnector()->WatchAPIConfig(key, key, "");
+      }
+    }
+
+    // Wait for data with 10 seconds timeout
+    asConnCv.wait_until(lk,
+                        std::chrono::steady_clock::now() + std::chrono::seconds(10),
+                        [](){ return asPending.empty(); });
+  }
+
+  return uninitialized == asConfig[key] ? NULL : asConfig[key].c_str();
+}
+
+const char* GetAsSetting(const std::string& key) {
+  return GetAsData(key, kAsDataTypeSetting);
+}
+
+const char* GetAsConfiguration(const std::string& key) {
+  return GetAsData(key, kAsDataTypeConfiguration);
+}
+
