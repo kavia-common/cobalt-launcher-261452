@@ -16,11 +16,16 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-#ifndef __COBALT_SYSTEMPROPERTIES_H__
-#define __COBALT_SYSTEMPROPERTIES_H__
+#ifndef __COBAL_CONFIG_H__
+#define __COBAL_CONFIG_H__
 
 #include <string>
 
+#ifdef ENABLE_AS_CONNECTOR
+bool set_language();
+#endif
+
 std::string get_cobalt_systemproperties();
+bool prepare_cert_scope_file();
 
 #endif

@@ -26,14 +26,8 @@
 #include "cobalt_rpc_ws.h"
 #include "cobalt_rpc_ws_server.h"
 
-/*
-*AS_CONNECTOR is utility to connect to APIs offered by Liberty Global Application Services
-*This makes it Liberty Global specific, do not enable for deployments outside of Liberty Global
-*In future we aim to replace this api usage gradually with associated Firebolt APIs when these become generally available
-*/
-#ifdef ENABLE_AS_CONNECTOR
-#include "cobalt_systemproperties.h"
-#endif
+
+#include "cobalt_config.h"
 
 #define WSPORT_COBALT_ENV "COBALT_WS_PORT"
 #define WSPORT_COBALT_DEFAULT_VALUE 10111
@@ -109,16 +103,25 @@ int init_ws_rpc(int argc, char** argv) {
     }
   }
 
+/*
+*AS_CONNECTOR is utility to connect to APIs offered by Liberty Global Application Services
+*This makes it Liberty Global specific, do not enable for deployments outside of Liberty Global
+*In future we aim to replace this api usage gradually with associated Firebolt APIs when these become generally available
+*/
 #ifdef ENABLE_AS_CONNECTOR
+  if(!set_language())
+    DBGE("Setting language failed");
+#endif
+
+  if(!prepare_cert_scope_file())
+      DBGE("Praparing cert scope file failed");
   try {
     auto const systemproperties = get_cobalt_systemproperties();
     DBG("Starboard system properties: " << systemproperties);
     SbRdkSetSetting("systemproperties", systemproperties.c_str());
   } catch (const std::exception& e) {
     DBGE(e.what());
-    return -1;
   }
-#endif
 
   std::string args_str;
   for (const char *arg: args) {

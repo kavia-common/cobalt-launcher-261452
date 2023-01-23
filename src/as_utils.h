@@ -16,9 +16,12 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
+#ifndef __AS_UTILS_H__
+#define __AS_UTILS_H__
 
 #include <string>
 
 const char* GetAsSetting(const std::string& key);
 const char* GetAsConfiguration(const std::string& key);
 
+#endif

@@ -50,13 +50,14 @@ link_directories(
 set(SOURCE_FILES
     src/main.cc
     src/cobalt_rpc_ws.cc
+    src/cobalt_config.cc
 )
 
 #AS_CONNECTOR is utility to connect to APIs offered by Liberty Global Application Services
 #This makes it Liberty Global specific, do not enable for deployments outside of Liberty Global devices
 #In future we aim to replace this api usage gradually with associated Firebolt APIs when these become generally available
 if (ENABLE_AS_CONNECTOR)
-    set(SOURCE_FILES ${SOURCE_FILES} src/as_utils.cc src/cobalt_systemproperties.cc)
+    set(SOURCE_FILES ${SOURCE_FILES} src/as_utils.cc)
     add_definitions(-DENABLE_AS_CONNECTOR=1)
 endif()
 
@@ -66,12 +67,12 @@ target_link_libraries(${PROJECT_NAME}
     ${JSONCPP_LIBRARIES}
     rpcserver
     ${COBALT_LIBRARY}
+    jansson
 )
 
 if (ENABLE_AS_CONNECTOR)
     target_link_libraries(${PROJECT_NAME}
         asconnector
-        jansson
         pthread
     )
 endif()
