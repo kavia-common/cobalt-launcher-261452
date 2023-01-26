@@ -27,6 +27,7 @@
 
 #include "logging.h"
 #include "libcobalt.h"
+#include "cobalt_config.h"
 
 #include <rpcserver/IAbstractRpcServer.h>
 #include <rpcserver/WsRpcServerBuilder.h>
@@ -83,6 +84,13 @@ public:
     wsRpcServer->bindMethod(RPC_METHOD_RESUME,
                             [this](const Json::Value& request, Json::Value& response) {
                               DBG(RPC_METHOD_RESUME << " " << request);
+#ifdef ENABLE_AS_CONNECTOR
+                              try {
+                                SbRdkSetSetting("accessibility", get_accessability_settings().c_str());
+                              } catch (const std::exception& e) {
+                                DBGE(e.what());
+                              }
+#endif
                               SbRdkResume();
                               emitCobaltStateEvent(STARTED, 0);
                               response = Json::Value();

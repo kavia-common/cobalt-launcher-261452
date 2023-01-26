@@ -25,8 +25,6 @@
 #include "libcobalt.h"
 #include "cobalt_rpc_ws.h"
 #include "cobalt_rpc_ws_server.h"
-
-
 #include "cobalt_config.h"
 
 #define WSPORT_COBALT_ENV "COBALT_WS_PORT"
@@ -111,6 +109,13 @@ int init_ws_rpc(int argc, char** argv) {
 #ifdef ENABLE_AS_CONNECTOR
   if(!set_language())
     DBGE("Setting language failed");
+  try {
+    auto const accessability_settings = get_accessability_settings();
+    DBG("Starboard accessability settings: " << accessability_settings);
+    SbRdkSetSetting("accessibility", accessability_settings.c_str());
+  } catch (const std::exception& e) {
+    DBGE(e.what());
+  }
 #endif
 
   if(!prepare_cert_scope_file())

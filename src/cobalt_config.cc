@@ -67,6 +67,40 @@ bool set_language()
     return false;
   return setenv("LANG", lang, 1) == 0;
 }
+
+std::string get_accessability_settings()
+{
+  auto const captions_enabled_str = GetAsSetting("profile.subControl");
+  auto const high_contrast_enabled_str = GetAsSetting("cpe.useHighContrastUI");
+
+  if(!captions_enabled_str || !high_contrast_enabled_str)
+    throw std::runtime_error("Can't get cobalt accessability settings");
+
+  auto const captions_enabled = std::string(captions_enabled_str) == "true";
+  auto const high_contrast_enabled = std::string(high_contrast_enabled_str) == "true";
+
+  auto json = json_pack("{s:{s:b, s:s, s:s, s:s, s:s, s:s, s:s, s:s, s:s}, s:{s:b}}"
+                       ,"closedcaptions"
+                       ,"isenabled",captions_enabled
+                       ,"backgroundcolor","White"
+                       ,"backgroundopacity","100"
+                       ,"characteredgestyle","None"
+                       ,"fontcolor","White"
+                       ,"fontopacity","100"
+                       ,"fontsize","100"
+                       ,"windowcolor", "White"
+                       ,"windowopacity", "100"
+                       ,"textdisplay"
+                       ,"ishighcontrasttextenabled", high_contrast_enabled);
+
+  auto json_str =  json_dumps(json, JSON_ENSURE_ASCII);
+  std::string const ret(json_str);
+
+  free(json_str);
+  json_decref(json);
+
+  return ret;
+}
 #endif
 
 bool prepare_cert_scope_file()

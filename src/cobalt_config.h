@@ -23,6 +23,7 @@
 
 #ifdef ENABLE_AS_CONNECTOR
 bool set_language();
+std::string get_accessability_settings();
 #endif
 
 std::string get_cobalt_systemproperties();
