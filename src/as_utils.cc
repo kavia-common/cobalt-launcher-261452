@@ -27,6 +27,7 @@
 #include "jansson.h"
 #include "logging.h"
 #include "asconnector/asconnector.h"
+#include "rdk_debug.h"
 
 typedef enum {
   kAsDataTypeSetting,
@@ -80,7 +81,11 @@ public:
   }
 
 private:
-  ASConnectorWrapper(): asConnector(new ASConnector("ws://127.0.0.1:10415", *this)) { asConnector->Connect(); }
+  ASConnectorWrapper() {
+    rdk_logger_init("/etc/debug.ini");
+    asConnector = std::unique_ptr<ASConnector>( new ASConnector("ws://127.0.0.1:10415", *this));
+    asConnector->Connect();
+  }
   ~ASConnectorWrapper() = default;
   ASConnectorWrapper(const ASConnectorWrapper&) = delete;
   ASConnectorWrapper& operator=(const ASConnectorWrapper&) = delete;

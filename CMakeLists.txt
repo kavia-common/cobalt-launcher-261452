@@ -73,6 +73,7 @@ target_link_libraries(${PROJECT_NAME}
 if (ENABLE_AS_CONNECTOR)
     target_link_libraries(${PROJECT_NAME}
         asconnector
+        rdkloggers
         pthread
     )
 endif()
