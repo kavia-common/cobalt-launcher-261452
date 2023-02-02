@@ -24,6 +24,7 @@
 #ifdef ENABLE_AS_CONNECTOR
 bool set_language();
 std::string get_accessability_settings();
+bool set_cert_key_index();
 #endif
 
 std::string get_cobalt_systemproperties();
