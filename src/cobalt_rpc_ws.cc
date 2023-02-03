@@ -84,7 +84,6 @@ int init_ws_interface(void)
 }
 
 int init_ws_rpc(int argc, char** argv) {
-
   if (init_ws_interface()) {
     return -1;
   }
@@ -116,6 +115,12 @@ int init_ws_rpc(int argc, char** argv) {
   } catch (const std::exception& e) {
     DBGE(e.what());
   }
+  if (!set_cert_key_index()) {
+    DBGE("Setting COBALT_CERT_KEY_INDEX failed");
+  } else {
+    DBG("COBALT_CERT_KEY_INDEX set to " << getenv("COBALT_CERT_KEY_INDEX"));
+  }
+
 #endif
 
   if(!prepare_cert_scope_file())
@@ -134,7 +139,6 @@ int init_ws_rpc(int argc, char** argv) {
     args_str += " ";
   }
   DBG("StarboardMain args: " << args_str);
-
   server->emitCobaltStateEvent(STARTED, 0);
   auto exitcode = StarboardMain(args.size(), const_cast<char **>(args.data()));
   server->emitCobaltStateEvent(STOPPED, exitcode);

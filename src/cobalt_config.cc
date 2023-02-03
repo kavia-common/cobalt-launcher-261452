@@ -27,6 +27,8 @@
 #include <fstream>
 #include <cstring>
 
+#include "logging.h"
+
 std::string get_cobalt_systemproperties()
 {
   auto const model_year = std::getenv("COBALT_MODEL_YEAR");
@@ -101,6 +103,24 @@ std::string get_accessability_settings()
 
   return ret;
 }
+
+bool set_cert_key_index()
+{
+  auto key_slot = 1;
+  const auto key_slot_str = GetAsConfiguration("apps.youtube.secretKeySlot");
+
+  if (key_slot_str) key_slot = atoi(key_slot_str);
+  if(1 > key_slot || 3 < key_slot)
+  {
+    DBGW(" invalid key slot " << key_slot << " ( " << key_slot_str << ")" << "; resetting to 1");
+    key_slot = 1;
+  }
+
+  DBG("keySlot " << key_slot);
+  // apps.youtube.secretKeySlot is starting from "1" while COBALT_CERT_KEY_INDEX is starting from "0"
+  return setenv("COBALT_CERT_KEY_INDEX", std::to_string(key_slot - 1).c_str(), 1) == 0;
+}
+
 #endif
 
 bool prepare_cert_scope_file()
