@@ -90,8 +90,10 @@ int init_ws_rpc(int argc, char** argv) {
 
   std::vector<const char*> args;
   args.push_back("cobalt-launcher");
+#ifndef ENABLE_NPLB
 #ifdef ENABLE_EVERGREEN_LITE
   args.push_back("--evergreen_lite");
+#endif
 #endif
   for (int i=1;i<argc && argv != nullptr;i++) {
     args.push_back(argv[i]);

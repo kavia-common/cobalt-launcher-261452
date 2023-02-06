@@ -66,9 +66,15 @@ add_executable(${PROJECT_NAME} ${SOURCE_FILES})
 target_link_libraries(${PROJECT_NAME}
     ${JSONCPP_LIBRARIES}
     rpcserver
-    ${COBALT_LIBRARY}
     jansson
 )
+
+if(ENABLE_NPLB)
+    target_link_libraries(${PROJECT_NAME} nplb)
+    add_definitions(-DENABLE_NPLB=1)
+else()
+    target_link_libraries(${PROJECT_NAME} ${COBALT_LIBRARY})
+endif()
 
 if (ENABLE_AS_CONNECTOR)
     target_link_libraries(${PROJECT_NAME}
