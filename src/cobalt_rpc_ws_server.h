@@ -136,6 +136,18 @@ public:
                               response = Json::Value();
                             });
 
+    wsRpcServer->bindMethod(RPC_METHOD_FOCUS,
+                            [](const Json::Value& request, Json::Value& response) {
+                              DBG(RPC_METHOD_FOCUS << " " << request);
+                              auto focus = request["focus"].asBool();
+                              if (focus) {
+                                SbRdkUnpause();
+                              } else {
+                                SbRdkPause();
+                              }
+                              response = Json::Value();
+                            });
+
   }
 
   void setUrl(const std::string& url) {
@@ -190,6 +202,7 @@ protected:
   static constexpr auto RPC_METHOD_GETSTATE = RPC_METHOD_BASE "getState";
   static constexpr auto RPC_METHOD_GETURL = RPC_METHOD_BASE "getUrl";
   static constexpr auto RPC_METHOD_DEEPLINK = RPC_METHOD_BASE "deepLink";
+  static constexpr auto RPC_METHOD_FOCUS = RPC_METHOD_BASE "focus";
 
   std::shared_ptr<IAbstractRpcServer> wsRpcServer;
 };

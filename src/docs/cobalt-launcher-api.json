@@ -58,6 +58,10 @@
       "description": "Deeplink to pass to cobalt",
       "type": "string"
     },
+    "focus": {
+      "description": "Focus value to pass to cobalt. True - started state, False - paused/blurred state",
+      "type": "boolean"
+    },
     "eventType": {
       "description": "Event type",
       "type": "string",
@@ -151,6 +155,18 @@
       "properties": {
         "data": {
           "$ref": "#/definitions/deeplink"
+        }
+      },
+      "required": [
+        "data"
+      ]
+    },
+    "focusRequest": {
+      "description": "Focus to set",
+      "type": "object",
+      "properties": {
+        "focus": {
+          "$ref": "#/definitions/focus"
         }
       },
       "required": [
@@ -273,6 +289,17 @@
       "summary": "Sets cobalt deeplink",
       "params": {
         "$ref": "#/definitions/deepLinkRequest"
+      },
+      "result": {
+        "$ref": "#/common/results/void"
+      },
+      "errors": [
+      ]
+    },
+    "focus": {
+      "summary": "Sets cobalt focus",
+      "params": {
+        "$ref": "#/definitions/focusRequest"
       },
       "result": {
         "$ref": "#/common/results/void"
