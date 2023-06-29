@@ -141,6 +141,12 @@ int init_ws_rpc(int argc, char** argv) {
     args_str += " ";
   }
   DBG("StarboardMain args: " << args_str);
+  SbRdkSetConcealRequestHandler([](void* unused){
+                                    (void) unused;
+                                    DBG("emit suspend event");
+                                    server->emitCobaltStateEvent(SUSPENDED, 0);
+                                    return 1; // call default callback
+                                }, nullptr);
   server->emitCobaltStateEvent(STARTED, 0);
   auto exitcode = StarboardMain(args.size(), const_cast<char **>(args.data()));
   server->emitCobaltStateEvent(STOPPED, exitcode);
